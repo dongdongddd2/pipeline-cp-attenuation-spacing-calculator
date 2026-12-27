@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://dongdongddd2.github.io/pipeline-cp-attenuation-spacing-calculator/sitemap.xml

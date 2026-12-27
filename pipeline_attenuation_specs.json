@@ -1,0 +1,94 @@
+{
+  "tool": "Subsea & Onshore Pipeline Hyperbolic Potential Attenuation & Anode Spacing Optimizer",
+  "standards": [
+    "DNV-RP-F103",
+    "ISO 15589-1",
+    "ISO 15589-2",
+    "ASTM B843"
+  ],
+  "dnv_scope_notice": "DNV Type Approval Certificate TAS0000505 covers HYAL Al-Zn-In sacrificial-anode alloy material only; final bracelet casting geometry, steel strap details, and offshore installation are evaluated separately.",
+  "dnv_verify_url": "https://approvalfinder.dnv.com/api/approval/document?id=TAS0000505",
+  "packing_basis": "Fumigation-free plywood export crates (<= 1,500 kg gross per crate)",
+  "models": [
+    {
+      "sku": "AL33-011",
+      "mode": "SUBSEA",
+      "name": "8-inch Subsea Half-Shell Tapered Bracelet HYAL Aluminum Anode (DNV-RP-F103)",
+      "role": "Manufacturer (Direct Foundry)",
+      "dims": "ID 219 mm × L 460 × t 42 mm",
+      "gross_kg": 36.0,
+      "kah": 66.0,
+      "area_m2": 0.42,
+      "e_closed_mv": -1050,
+      "ref": "Ag/AgCl",
+      "url": "https://www.cathprocp.com/models/al33-011-8inch-pipeline-bracelet-anode.html"
+    },
+    {
+      "sku": "CP-AB-16IN",
+      "mode": "SUBSEA",
+      "name": "16-inch Subsea Half-Shell Bracelet HYAL Aluminum Anode Assembly (DNV-RP-F103)",
+      "role": "Manufacturer (Direct Foundry)",
+      "dims": "ID 406 mm × L 600 × t 52 mm",
+      "gross_kg": 96.0,
+      "kah": 178.0,
+      "area_m2": 0.88,
+      "e_closed_mv": -1050,
+      "ref": "Ag/AgCl",
+      "url": "https://www.cathprocp.com/offshore-pipeline-bracelet-anodes.html"
+    },
+    {
+      "sku": "CP-AB-24IN",
+      "mode": "SUBSEA",
+      "name": "24-inch Trunkline Subsea Half-Shell Bracelet HYAL Aluminum Anode (DNV-RP-F103)",
+      "role": "Manufacturer (Direct Foundry)",
+      "dims": "ID 610 mm × L 720 × t 58 mm",
+      "gross_kg": 178.0,
+      "kah": 332.0,
+      "area_m2": 1.56,
+      "e_closed_mv": -1050,
+      "ref": "Ag/AgCl",
+      "url": "https://www.cathprocp.com/offshore-pipeline-bracelet-anodes.html"
+    },
+    {
+      "sku": "CP-AB-36IN",
+      "mode": "SUBSEA",
+      "name": "36-inch Export Trunkline Heavy Half-Shell Bracelet HYAL Aluminum Anode (DNV-RP-F103)",
+      "role": "Manufacturer (Direct Foundry)",
+      "dims": "ID 914 mm × L 850 × t 65 mm",
+      "gross_kg": 312.0,
+      "kah": 584.0,
+      "area_m2": 2.74,
+      "e_closed_mv": -1050,
+      "ref": "Ag/AgCl",
+      "url": "https://www.cathprocp.com/offshore-pipeline-bracelet-anodes.html"
+    },
+    {
+      "sku": "PKG-HP-32D5",
+      "mode": "ONSHORE",
+      "name": "32 lb Pre-Packaged High-Potential Magnesium Anode (75/20/5 Backfill ASTM B843 M1C)",
+      "role": "Manufacturer (Direct Foundry)",
+      "dims": "750 × Ø210 mm cotton backfill bag",
+      "gross_kg": 33.6,
+      "kah": 15.95,
+      "L_m": 0.75,
+      "r_m": 0.105,
+      "e_closed_mv": -1700,
+      "ref": "CSE",
+      "url": "https://www.cathprocp.com/models/hp-32d5-magnesium-anode.html"
+    },
+    {
+      "sku": "PKG-HP-48D5",
+      "mode": "ONSHORE",
+      "name": "48 lb Pre-Packaged High-Potential Magnesium Anode (75/20/5 Backfill ASTM B843 M1C)",
+      "role": "Manufacturer (Direct Foundry)",
+      "dims": "850 × Ø220 mm cotton backfill bag",
+      "gross_kg": 45.8,
+      "kah": 23.9,
+      "L_m": 0.85,
+      "r_m": 0.11,
+      "e_closed_mv": -1700,
+      "ref": "CSE",
+      "url": "https://www.cathprocp.com/models/hp-48d5-magnesium-anode.html"
+    }
+  ]
+}

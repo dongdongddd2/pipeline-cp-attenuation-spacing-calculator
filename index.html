@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Pipeline Cathodic Protection Potential Attenuation &amp; Anode Spacing Calculator (DNV-RP-F103 / ISO 15589 Hyperbolic cosh Solver) | CathPro</title>
+  <meta name="description" content="Exact coupled transmission-line hyperbolic cosh potential attenuation and anode joint-spacing calculator for subsea bracelet anodes (DNV-RP-F103 / ISO 15589-2) and buried onshore magnesium anodes (ISO 15589-1 / ASTM B843). Plots live midpoint potential E(S/2) vs -800 mV Ag/AgCl or -850 mV CSE criteria.">
+  <link rel="canonical" href="https://dongdongddd2.github.io/pipeline-cp-attenuation-spacing-calculator/">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Subsea & Onshore Pipeline Hyperbolic Potential Attenuation & Anode Spacing Calculator",
+    "inLanguage": "en",
+    "applicationCategory": "EngineeringApplication",
+    "operatingSystem": "Web",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+  }
+  </script>
+  <style>
+    :root {
+      --bg: #f3f6fa;
+      --surface: #ffffff;
+      --navy: #0a1b30;
+      --navy-2: #153154;
+      --ink: #0f172a;
+      --muted: #475569;
+      --line: #cbd5e1;
+      --accent: #0284c7;
+      --accent-soft: #e0f2fe;
+      --green: #15803d;
+      --green-soft: #dcfce7;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --target-size: 28px;
+      --radius: 10px;
+    }
+    @media (pointer: coarse) { :root { --target-size: 44px; } }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.55; overflow-wrap: break-word; }
+    :where(a, code) { overflow-wrap: anywhere; }
+    h1, h2, h3 { text-wrap: balance; margin-top: 0; }
+    p, li { text-wrap: pretty; }
+    :where(button, select, input, .btn) { min-block-size: var(--target-size); font-size: 1rem; }
+    .hero { background: linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 100%); color: #f8fafc; padding: 1.5rem 1rem 1.7rem; border-bottom: 3px solid #38bdf8; }
+    .wrap { max-inline-size: 1280px; margin-inline: auto; }
+    .topbar { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; justify-content: space-between; margin-block-end: 1rem; }
+    .badge-row, .nav-links { display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: center; }
+    .chip { font-size: 0.78rem; font-weight: 600; padding: 0.25rem 0.6rem; border-radius: 999px; background: rgba(56, 189, 248, 0.16); border: 1px solid rgba(125, 211, 252, 0.35); color: #bae6fd; }
+    .nav-links a { color: #e2e8f0; text-decoration: none; font-size: 0.85rem; padding: 0.35rem 0.7rem; border-radius: 6px; border: 1px solid rgba(255,255,255,0.22); display: inline-flex; align-items: center; }
+    .nav-links a.wa-top { background: #16a34a; border-color: #22c55e; color: #fff; font-weight: 700; }
+    .hero h1 { font-size: clamp(1.36rem, 2.45vw, 2rem); line-height: 1.25; margin-block-end: 0.55rem; }
+    .hero p { color: #cbd5e1; max-inline-size: 980px; margin-block: 0 0.85rem; font-size: 0.95rem; }
+    .scope-banner { background: rgba(15, 23, 42, 0.68); border: 1px solid rgba(125, 211, 252, 0.35); border-inline-start: 4px solid #38bdf8; padding: 0.75rem 0.95rem; border-radius: 8px; font-size: 0.83rem; color: #e2e8f0; }
+    .scope-banner a { color: #7dd3fc; font-weight: 600; }
+    main { padding: 1.25rem 1rem 2.5rem; }
+    .preset-box { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem; margin-block-end: 1.2rem; }
+    .preset-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0.6rem; }
+    .preset-btn { text-align: left; background: #f8fafc; border: 1.5px solid var(--line); border-radius: 8px; padding: 0.65rem 0.8rem; cursor: pointer; }
+    .preset-btn strong { display: block; font-size: 0.88rem; color: var(--ink); margin-block-end: 0.2rem; }
+    .preset-btn span { display: block; font-size: 0.77rem; color: var(--muted); }
+    .preset-btn[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+    .grid-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; align-items: start; }
+    @media (min-width: 980px) { .grid-main { grid-template-columns: minmax(340px, 430px) minmax(0, 1fr); } }
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.1rem; }
+    .card h2 { font-size: 1.08rem; margin-block-end: 0.85rem; padding-block-end: 0.5rem; border-block-end: 1px solid #e2e8f0; }
+    fieldset { border: 1px solid #e2e8f0; border-radius: 8px; padding: 0.8rem; margin: 0 0 0.9rem; min-inline-size: 0; }
+    legend { font-size: 0.82rem; font-weight: 700; color: var(--navy-2); padding-inline: 0.35rem; }
+    .field-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 0.7rem; }
+    .field { display: flex; flex-direction: column; gap: 0.25rem; min-inline-size: 0; }
+    .field label { font-size: 0.82rem; font-weight: 600; color: #1e293b; }
+    .field input, .field select { inline-size: 100%; padding: 0.48rem 0.6rem; border: 1px solid #94a3b8; border-radius: 6px; background: #fff; color: var(--ink); }
+    .field small { font-size: 0.74rem; color: var(--muted); }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.75rem; margin-block-end: 1rem; }
+    .kpi { border: 1px solid var(--line); border-radius: 8px; padding: 0.8rem; background: #f8fafc; }
+    .kpi.gov { background: var(--green-soft); border-color: #86efac; border-inline-start: 4px solid var(--green); }
+    .kpi.warn { background: var(--amber-soft); border-color: #fcd34d; border-inline-start: 4px solid var(--amber); }
+    .kpi-lbl { font-size: 0.73rem; font-weight: 700; text-transform: uppercase; color: var(--muted); }
+    .kpi-val { font-size: 1.36rem; font-weight: 800; font-variant-numeric: tabular-nums; margin-block: 0.2rem; }
+    .kpi-sub { font-size: 0.78rem; color: #334155; }
+    .svg-box { background: #0f172a; border-radius: 9px; padding: 0.8rem; margin-block-end: 1rem; color: #e2e8f0; }
+    .svg-box h3 { font-size: 0.9rem; color: #bae6fd; margin-block-end: 0.45rem; }
+    .svg-box svg { display: block; inline-size: 100%; block-size: auto; }
+    .audit-note { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 0.8rem 0.95rem; font-size: 0.84rem; margin-block-end: 1rem; }
+    .cta-panel { background: #f0fdf4; border: 1.5px solid #22c55e; border-radius: var(--radius); padding: 1rem; margin-block-end: 1.1rem; }
+    .cta-panel h3 { font-size: 1.02rem; color: #14532d; margin-block-end: 0.35rem; }
+    .cta-panel p { font-size: 0.86rem; color: #166534; margin-block: 0 0.75rem; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; padding: 0.6rem 1rem; border-radius: 7px; font-weight: 700; font-size: 0.88rem; text-decoration: none; cursor: pointer; border: 1px solid transparent; }
+    .btn-wa { background: #15803d; color: #fff; flex: 1 1 250px; }
+    .btn-dark { background: var(--navy); color: #fff; flex: 1 1 190px; }
+    .btn-outline { background: #fff; color: var(--ink); border-color: #94a3b8; flex: 1 1 150px; }
+    .table-wrapper { overflow: auto; max-inline-size: 100%; container-type: inline-size; border: 1px solid var(--line); border-radius: 8px; }
+    table {
+      inline-size: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 0.84rem;
+      --label-2: "Supply Role & Description";
+      --label-3: "Dimensions";
+      --label-4: "Unit Gross (kg)";
+      --label-5: "Capacity (kAh)";
+    }
+    caption { text-align: left; padding: 0.65rem 0.8rem; font-weight: 700; background: #f8fafc; border-block-end: 1px solid var(--line); }
+    thead { position: sticky; inset-block-start: 0; z-index: 1; background: var(--navy); color: #fff; }
+    th, td { padding: 0.6rem 0.75rem; text-align: left; border-block-end: 1px solid #e2e8f0; }
+    tbody th { position: sticky; inset-inline-start: 0; background: #fff; font-weight: 700; }
+    tbody tr.active-tr th, tbody tr.active-tr td { background: #e0f2fe; }
+    @container (width < 600px) {
+      table, thead, tbody, tr, th, td { display: block; }
+      thead { display: none; }
+      tr { margin: 0.65rem; border: 1px solid var(--line); border-radius: 8px; }
+      tbody th { position: static; background: #f1f5f9; border-radius: 8px 8px 0 0; }
+      td::before { font-weight: 700; color: var(--muted); }
+      td:nth-child(2)::before { content: var(--label-2) ": "; }
+      td:nth-child(3)::before { content: var(--label-3) ": "; }
+      td:nth-child(4)::before { content: var(--label-4) ": "; }
+      td:nth-child(5)::before { content: var(--label-5) ": "; }
+    }
+    .footer-links { margin-block-start: 1.5rem; padding-block-start: 1rem; border-block-start: 1px solid var(--line); font-size: 0.83rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 0.8rem; justify-content: space-between; }
+    .footer-links a { color: #0369a1; }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <div class="topbar">
+        <div class="badge-row">
+          <span class="chip">DNV-RP-F103 · ISO 15589-1 / 15589-2 · Uhlig Hyperbolic cosh</span>
+          <span class="chip">Subsea Bracelet Joint Spacing &amp; Onshore Magnesium Attenuation</span>
+        </div>
+        <nav class="nav-links" aria-label="CathPro technical links">
+          <a href="https://dongdongddd2.github.io/">All CP Calculators</a>
+          <a href="https://www.cathprocp.com/offshore-pipeline-bracelet-anodes.html">Subsea Bracelet Anodes</a>
+          <a href="https://www.cathprocp.com/prepackaged-magnesium-anodes.html">Packaged Magnesium</a>
+          <a id="waTopBtn" class="wa-top" href="https://wa.me/8615978781890?text=Hello%20CathPro%2C%20please%20quote%20pipeline%20bracelet%20and%20magnesium%20anodes">WhatsApp +86 159 7878 1890</a>
+        </nav>
+      </div>
+      <h1>Pipeline Cathodic Protection Hyperbolic Potential Attenuation &amp; Anode Spacing Calculator (DNV-RP-F103 / ISO 15589)</h1>
+      <p>Solves the exact coupled transmission-line hyperbolic attenuation profile E(x) = E_corr + ΔE_0 · cosh(α(S/2 − x)) / cosh(αS/2) along coated subsea flowlines/trunklines and onshore buried pipelines — verifying end-of-life midpoint polarization E(S/2) while generating complete unit-gross-weight MTOs.</p>
+      <div class="scope-banner">
+        <strong>DNV TAS0000505 Scope &amp; Complete Gross Weight Basis:</strong> DNV Type Approval Certificate <code>TAS0000505</code> (<a href="https://approvalfinder.dnv.com/api/approval/document?id=TAS0000505" target="_blank" rel="noopener">Verify on DNV Approval Finder</a>) <strong>covers HYAL Al-Zn-In sacrificial-anode alloy material only</strong>; final bracelet casting geometry, steel strap details, and offshore installation are evaluated separately. All MTO tables report <strong>Complete Unit Assembly Gross Weight (kg)</strong> in fumigation-free plywood crates (&le; 1,500 kg gross/crate). US magnesium shipments are offered strictly on <code>FOB Qingdao</code> or <code>EXW Jiaozuo</code> terms (buyer/importer of record handles US import duties).
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="preset-box" aria-label="Pipeline attenuation scenarios">
+      <div class="preset-grid">
+        <button type="button" class="preset-btn" data-preset="sub16" aria-pressed="true">
+          <strong>1. 16&quot; Subsea 3LPP Flowline (Every 10 Joints = 122 m)</strong>
+          <span>24 km length · EOL f_c = 3.5% · ρ = 25 Ω·cm · CP-AB-16IN</span>
+        </button>
+        <button type="button" class="preset-btn" data-preset="sub8hot" aria-pressed="false">
+          <strong>2. 8&quot; Heated Subsea Tieback (65 °C, High Attenuation Check)</strong>
+          <span>12 km length · EOL f_c = 6.0% · 85 m spacing · AL33-011</span>
+        </button>
+        <button type="button" class="preset-btn" data-preset="sub36" aria-pressed="false">
+          <strong>3. 36&quot; Offshore Gas Export Trunkline (CWC + 3LPE, 146 m)</strong>
+          <span>45 km length · EOL f_c = 2.0% · Every 12 joints · CP-AB-36IN</span>
+        </button>
+        <button type="button" class="preset-btn" data-preset="onshore" aria-pressed="false">
+          <strong>4. 20&quot; Onshore Buried Gas Pipeline (ASTM B843 M1C, 250 m)</strong>
+          <span>18 km length · EOL f_c = 4.0% · ρ = 1,800 Ω·cm · PKG-HP-32D5</span>
+        </button>
+      </div>
+    </section>
+
+    <div class="grid-main">
+      <form id="attForm" class="card" onsubmit="return false;">
+        <h2>1. Pipeline Geometry, Coating Leakage &amp; Spacing</h2>
+
+        <fieldset>
+          <legend>Pipe Steel Dimensions &amp; Anode Assembly</legend>
+          <div class="field-grid">
+            <div class="field" style="grid-column: 1 / -1">
+              <label for="attSku">CathPro Bracelet / Galvanic Anode Model</label>
+              <select id="attSku">
+                <option value="AL33-011">AL33-011 — 8&quot; Subsea Half-Shell Bracelet HYAL (36.0 kg gross · 66.0 kAh)</option>
+                <option value="CP-AB-16IN" selected>CP-AB-16IN — 16&quot; Subsea Half-Shell Bracelet HYAL (96.0 kg gross · 178.0 kAh)</option>
+                <option value="CP-AB-24IN">CP-AB-24IN — 24&quot; Subsea Trunkline Bracelet HYAL (178.0 kg gross · 332.0 kAh)</option>
+                <option value="CP-AB-36IN">CP-AB-36IN — 36&quot; Export Trunkline Bracelet HYAL (312.0 kg gross · 584.0 kAh)</option>
+                <option value="PKG-HP-32D5">PKG-HP-32D5 — Onshore 32 lb Packaged Magnesium (33.6 kg gross · 15.95 kAh)</option>
+                <option value="PKG-HP-48D5">PKG-HP-48D5 — Onshore 48 lb Packaged Magnesium (45.8 kg gross · 23.90 kAh)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="attLenKm">Total Pipeline Length (km)</label>
+              <input id="attLenKm" type="number" min="0.5" max="500" step="0.5" value="24">
+            </div>
+            <div class="field">
+              <label for="attOdMm">Pipe Outer Diameter D (mm)</label>
+              <input id="attOdMm" type="number" min="60" max="1500" step="1" value="406.4">
+            </div>
+            <div class="field">
+              <label for="attWtMm">Pipe Wall Thickness t (mm)</label>
+              <input id="attWtMm" type="number" min="3" max="65" step="0.5" value="15.9">
+            </div>
+            <div class="field">
+              <label for="attSpacing">Trial Anode Spacing S (m)</label>
+              <input id="attSpacing" type="number" min="12" max="1000" step="2" value="122">
+              <small>1 pipe joint ≈ 12.2 m (40 ft)</small>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>End-of-Life Coating Breakdown &amp; Electrolyte</legend>
+          <div class="field-grid">
+            <div class="field">
+              <label for="attFc">Final Coating Breakdown f_cf (%)</label>
+              <input id="attFc" type="number" min="0.2" max="60" step="0.2" value="3.5">
+            </div>
+            <div class="field">
+              <label for="attJBare">Bare Steel EOL Current Density (mA/m²)</label>
+              <input id="attJBare" type="number" min="5" max="250" step="1" value="55">
+            </div>
+            <div class="field">
+              <label for="attRho">Seawater / Soil Resistivity ρ (Ω·cm)</label>
+              <input id="attRho" type="number" min="15" max="25000" step="5" value="25">
+            </div>
+            <div class="field">
+              <label for="attLife">Design Life (Years)</label>
+              <input id="attLife" type="number" min="5" max="50" step="1" value="25">
+            </div>
+            <div class="field" style="grid-column: 1 / -1">
+              <label for="attTerms">Delivery Basis / Destination Port</label>
+              <select id="attTerms">
+                <option value="CIF Aberdeen / Rotterdam / Stavanger (North Sea)" selected>CIF North Sea (Aberdeen / Rotterdam / Stavanger)</option>
+                <option value="CIF Dammam / Jebel Ali / Doha (Middle East Offshore)">CIF Arabian Gulf (Dammam / Jebel Ali / Doha)</option>
+                <option value="CIF Santos / Macaé / Singapura / Batam">CIF Brazil / Southeast Asia Offshore</option>
+                <option value="FOB Qingdao Port, China (Mandatory for US Magnesium)">FOB Qingdao Port, China (US Magnesium FOB/EXW Only)</option>
+              </select>
+            </div>
+          </div>
+        </fieldset>
+      </form>
+
+      <section class="card" aria-labelledby="attResH">
+        <h2 id="attResH">2. Coupled Attenuation Profile &amp; Governing Gross-Weight MTO</h2>
+
+        <div class="kpi-grid">
+          <div class="kpi gov" id="ak1Box">
+            <div class="kpi-lbl">Midpoint Potential E(S/2)</div>
+            <div class="kpi-val" id="ak1V">—</div>
+            <div class="kpi-sub" id="ak1S">—</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-lbl">Governing Anode Count</div>
+            <div class="kpi-val" id="ak2V">—</div>
+            <div class="kpi-sub" id="ak2S">—</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-lbl">Total Shipment Gross</div>
+            <div class="kpi-val" id="ak3V">—</div>
+            <div class="kpi-sub" id="ak3S">—</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-lbl">Max Safe Spacing S_max</div>
+            <div class="kpi-val" id="ak4V">—</div>
+            <div class="kpi-sub" id="ak4S">—</div>
+          </div>
+        </div>
+
+        <div class="svg-box">
+          <h3 id="svgTitle">Hyperbolic Potential Profile E(x) Between Two Adjacent Anodes (x = 0 to S)</h3>
+          <svg id="attSvg" viewBox="0 0 680 205" role="img" aria-labelledby="svgTitle"></svg>
+        </div>
+
+        <div class="audit-note" id="attAudit"></div>
+
+        <div class="cta-panel">
+          <h3>3. Request Direct Foundry MTO Quotation (1-Click Pre-Filled WhatsApp)</h3>
+          <p id="attCtaTxt"></p>
+          <div class="btn-row">
+            <a id="attWaBtn" class="btn btn-wa" href="https://wa.me/8615978781890?text=Hello" target="_blank" rel="noopener">WhatsApp Factory Quote (+86 159 7878 1890)</a>
+            <a id="attSpecBtn" class="btn btn-dark" href="https://www.cathprocp.com/offshore-pipeline-bracelet-anodes.html" target="_blank" rel="noopener">Official Bracelet Specs</a>
+            <button type="button" id="attCsvBtn" class="btn btn-outline">Export MTO (.CSV)</button>
+            <a id="attMailBtn" class="btn btn-outline" href="mailto:sales@cathprocp.com">Email Engineering</a>
+          </div>
+        </div>
+
+        <div tabindex="0" role="region" aria-labelledby="attCap" class="table-wrapper">
+          <table>
+            <caption id="attCap">4. Standard Subsea Half-Shell Bracelet &amp; Onshore Packaged Anodes (Unit Assembly Gross Weight Basis)</caption>
+            <thead>
+              <tr>
+                <th scope="col">Model SKU</th>
+                <th scope="col">Supply Role &amp; Description</th>
+                <th scope="col">Nominal Dimensions</th>
+                <th scope="col">Unit Gross</th>
+                <th scope="col">Capacity</th>
+              </tr>
+            </thead>
+            <tbody id="attBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <footer class="footer-links">
+      <div>CathPro (Jiaozuo Huayu Magnesium Co., Ltd.) · Direct Subsea Bracelet &amp; Packaged Magnesium Anode Foundry</div>
+      <div>
+        <a href="https://www.cathprocp.com/offshore-pipeline-bracelet-anodes.html">Subsea Bracelet Anodes</a> ·
+        <a href="https://www.cathprocp.com/guides/subsea-pipeline-bracelet-anode-sizing-and-id-verification.html">Bracelet ID Verification Guide</a> ·
+        <a href="https://www.cathprocp.com/prepackaged-magnesium-anodes.html">Packaged Magnesium Anodes</a> ·
+        <a href="https://www.cathprocp.com/cu-cuso4-reference-electrodes.html">Reference Electrodes</a>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    const MODELS = [{"sku": "AL33-011", "mode": "SUBSEA", "name": "8-inch Subsea Half-Shell Tapered Bracelet HYAL Aluminum Anode (DNV-RP-F103)", "role": "Manufacturer (Direct Foundry)", "dims": "ID 219 mm × L 460 × t 42 mm", "gross_kg": 36.0, "kah": 66.0, "area_m2": 0.42, "e_closed_mv": -1050, "ref": "Ag/AgCl", "url": "https://www.cathprocp.com/models/al33-011-8inch-pipeline-bracelet-anode.html"}, {"sku": "CP-AB-16IN", "mode": "SUBSEA", "name": "16-inch Subsea Half-Shell Bracelet HYAL Aluminum Anode Assembly (DNV-RP-F103)", "role": "Manufacturer (Direct Foundry)", "dims": "ID 406 mm × L 600 × t 52 mm", "gross_kg": 96.0, "kah": 178.0, "area_m2": 0.88, "e_closed_mv": -1050, "ref": "Ag/AgCl", "url": "https://www.cathprocp.com/offshore-pipeline-bracelet-anodes.html"}, {"sku": "CP-AB-24IN", "mode": "SUBSEA", "name": "24-inch Trunkline Subsea Half-Shell Bracelet HYAL Aluminum Anode (DNV-RP-F103)", "role": "Manufacturer (Direct Foundry)", "dims": "ID 610 mm × L 720 × t 58 mm", "gross_kg": 178.0, "kah": 332.0, "area_m2": 1.56, "e_closed_mv": -1050, "ref": "Ag/AgCl", "url": "https://www.cathprocp.com/offshore-pipeline-bracelet-anodes.html"}, {"sku": "CP-AB-36IN", "mode": "SUBSEA", "name": "36-inch Export Trunkline Heavy Half-Shell Bracelet HYAL Aluminum Anode (DNV-RP-F103)", "role": "Manufacturer (Direct Foundry)", "dims": "ID 914 mm × L 850 × t 65 mm", "gross_kg": 312.0, "kah": 584.0, "area_m2": 2.74, "e_closed_mv": -1050, "ref": "Ag/AgCl", "url": "https://www.cathprocp.com/offshore-pipeline-bracelet-anodes.html"}, {"sku": "PKG-HP-32D5", "mode": "ONSHORE", "name": "32 lb Pre-Packaged High-Potential Magnesium Anode (75/20/5 Backfill ASTM B843 M1C)", "role": "Manufacturer (Direct Foundry)", "dims": "750 × Ø210 mm cotton backfill bag", "gross_kg": 33.6, "kah": 15.95, "L_m": 0.75, "r_m": 0.105, "e_closed_mv": -1700, "ref": "CSE", "url": "https://www.cathprocp.com/models/hp-32d5-magnesium-anode.html"}, {"sku": "PKG-HP-48D5", "mode": "ONSHORE", "name": "48 lb Pre-Packaged High-Potential Magnesium Anode (75/20/5 Backfill ASTM B843 M1C)", "role": "Manufacturer (Direct Foundry)", "dims": "850 × Ø220 mm cotton backfill bag", "gross_kg": 45.8, "kah": 23.9, "L_m": 0.85, "r_m": 0.11, "e_closed_mv": -1700, "ref": "CSE", "url": "https://www.cathprocp.com/models/hp-48d5-magnesium-anode.html"}];
+    const PRESETS = {
+      sub16:   { sku: "CP-AB-16IN", lenKm: 24, odMm: 406.4, wtMm: 15.9, spacing: 122, fc: 3.5, jBare: 55, rho: 25, life: 25 },
+      sub8hot: { sku: "AL33-011",   lenKm: 12, odMm: 219.1, wtMm: 12.7, spacing: 85,  fc: 6.0, jBare: 75, rho: 22, life: 20 },
+      sub36:   { sku: "CP-AB-36IN", lenKm: 45, odMm: 914.4, wtMm: 25.4, spacing: 146, fc: 2.0, jBare: 50, rho: 26, life: 30 },
+      onshore: { sku: "PKG-HP-32D5",lenKm: 18, odMm: 508.0, wtMm: 11.1, spacing: 250, fc: 4.0, jBare: 18, rho: 1800, life: 20 }
+    };
+
+    let lastAtt = null;
+
+    function solveSpacing(S, alpha, Zc, Ra, dVopen) {
+      const half = (alpha * S) / 2;
+      const dE0 = dVopen / (1 + ((2 * Ra) / Zc) * Math.tanh(half));
+      const dEmid = dE0 / Math.cosh(half);
+      const iDrain = ((2 * dE0) / Zc) * Math.tanh(half);
+      return { dE0, dEmid, iDrain };
+    }
+
+    function recalcAtt() {
+      const sku = document.getElementById("attSku").value;
+      const lenKm = Math.max(0.5, Number(document.getElementById("attLenKm").value) || 10);
+      const odM = Math.max(0.06, (Number(document.getElementById("attOdMm").value) || 406.4) / 1000);
+      const wtM = Math.min(odM * 0.25, Math.max(0.003, (Number(document.getElementById("attWtMm").value) || 15.9) / 1000));
+      const S = Math.max(12, Number(document.getElementById("attSpacing").value) || 122);
+      const fcEnd = Math.min(0.8, Math.max(0.002, (Number(document.getElementById("attFc").value) || 3.5) / 100));
+      const jBare = Math.max(2, Number(document.getElementById("attJBare").value) || 55) / 1000; // A/m2
+      const rho = Math.max(15, Number(document.getElementById("attRho").value) || 25);
+      const yr = Math.max(1, Number(document.getElementById("attLife").value) || 25);
+      const terms = document.getElementById("attTerms").value;
+
+      const m = MODELS.find(x => x.sku === sku) || MODELS[1];
+      const isSub = m.mode === "SUBSEA";
+      const eCorr = isSub ? -630 : -550; // mV vs Ag/AgCl or CSE
+      const eCrit = isSub ? -800 : -850; // protection threshold mV
+      const reqShiftV = (eCorr - eCrit) / 1000; // 0.17 V subsea, 0.30 V onshore
+      const dVopen = (eCorr - m.e_closed_mv) / 1000;
+
+      // Pipe longitudinal steel resistance RL (Ohm/m)
+      const idM = odM - 2 * wtM;
+      const aSteel = (Math.PI / 4) * (odM * odM - idM * idM);
+      const rhoSteel = 1.8e-7;
+      const RL = rhoSteel / aSteel;
+
+      // Linearized radial polarization conductance per unit length gL (S/m)
+      const rpBare = reqShiftV / jBare; // Ohm*m2
+      const gL = (Math.PI * odM * fcEnd) / rpBare;
+      const alpha = Math.sqrt(RL * gL);
+      const Zc = Math.sqrt(RL / gL);
+
+      // Anode resistance Ra (McCoy for flush bracelet; Dwight for packaged cylinder)
+      const rhoM = rho / 100;
+      let Ra = 0.08;
+      if (isSub) {
+        // EOL depleted area ~60% of initial exposed bracelet area
+        Ra = (0.315 * rhoM) / Math.sqrt(m.area_m2 * 0.60);
+      } else {
+        Ra = (rhoM / (2 * Math.PI * m.L_m)) * (Math.log((4 * m.L_m) / m.r_m) - 1);
+      }
+
+      const cur = solveSpacing(S, alpha, Zc, Ra, dVopen);
+      const eDrainMv = eCorr - cur.dE0 * 1000;
+      const eMidMv = eCorr - cur.dEmid * 1000;
+      const passMid = eMidMv <= eCrit;
+
+      // Binary search max safe spacing S_max where eMidMv <= eCrit
+      let lo = 6, hi = 2400;
+      for (let it = 0; it < 32; it++) {
+        const mid = 0.5 * (lo + hi);
+        const res = solveSpacing(mid, alpha, Zc, Ra, dVopen);
+        if (eCorr - res.dEmid * 1000 <= eCrit) lo = mid; else hi = mid;
+      }
+      const sMax = Math.floor(lo);
+      const jointsMax = Math.max(1, Math.floor(sMax / 12.2));
+
+      // Total pipeline MTO: max(Spacing count, Faraday mean charge count, EOL current count)
+      const lenM = lenKm * 1000;
+      const areaPipe = Math.PI * odM * lenM;
+      const fcMean = fcEnd * 0.55;
+      const iMeanTot = areaPipe * fcMean * jBare;
+      const qKah = (iMeanTot * yr * 8766) / 1000;
+      const uf = isSub ? 0.80 : 0.85;
+      const nFaraday = Math.ceil(qKah / (m.kah * uf));
+      const nSpacing = Math.ceil(lenM / S) + 1;
+      const nMaxSafe = Math.ceil(lenM / Math.max(12, sMax)) + 1;
+      const nGov = Math.max(2, nFaraday, nSpacing, passMid ? 0 : nMaxSafe);
+      const effSpacing = lenM / Math.max(1, nGov - 1);
+      const totGross = nGov * m.gross_kg;
+      const crates = Math.max(1, Math.ceil(totGross / 1500));
+
+      const k1Box = document.getElementById("ak1Box");
+      k1Box.className = passMid ? "kpi gov" : "kpi warn";
+      document.getElementById("ak1V").textContent = `${Math.round(eMidMv)} mV`;
+      document.getElementById("ak1S").textContent = passMid
+        ? `PASS (<= ${eCrit} mV vs ${m.ref} at S=${S} m)`
+        : `ATTENUATION LIMIT (> ${eCrit} mV; tighten to <= ${sMax} m)`;
+
+      document.getElementById("ak2V").textContent = `${nGov.toLocaleString("en-US")} pcs`;
+      document.getElementById("ak2S").textContent = `Effective pitch: ${effSpacing.toFixed(1)} m (~${Math.max(1, Math.round(effSpacing / 12.2))} joints)`;
+      document.getElementById("ak3V").textContent = `${totGross.toLocaleString("en-US", {maximumFractionDigits: 1})} kg`;
+      document.getElementById("ak3S").textContent = `Unit: ${m.gross_kg} kg gross · ${crates} crates (<=1,500 kg)`;
+      document.getElementById("ak4V").textContent = `${sMax} m`;
+      document.getElementById("ak4S").textContent = `Up to ${jointsMax} pipe joints (12.2 m) · R_a=${Ra.toFixed(2)} Ω`;
+
+      // Draw SVG potential curve from x=0 to x=S
+      const W = 680, H = 205, padL = 58, padR = 24, padT = 20, padB = 34;
+      const yMin = Math.min(eDrainMv - 40, eCrit - 80);
+      const yMax = eCorr + 30;
+      const mapX = frac => padL + frac * (W - padL - padR);
+      const mapY = mv => padT + ((yMax - mv) / Math.max(40, yMax - yMin)) * (H - padT - padB);
+
+      const pts = [];
+      for (let k = 0; k <= 40; k++) {
+        const frac = k / 40;
+        const x = frac * S;
+        const dEx = cur.dE0 * (Math.cosh(alpha * (S / 2 - x)) / Math.cosh((alpha * S) / 2));
+        const mv = eCorr - dEx * 1000;
+        pts.push(`${mapX(frac).toFixed(1)},${mapY(mv).toFixed(1)}`);
+      }
+      const yCrit = mapY(eCrit).toFixed(1);
+      const yMid = mapY(eMidMv).toFixed(1);
+      const xMid = mapX(0.5).toFixed(1);
+
+      document.getElementById("attSvg").innerHTML = `
+        <rect x="${padL}" y="${padT}" width="${W - padL - padR}" height="${H - padT - padB}" fill="#132238" rx="4"/>
+        <line x1="${padL}" y1="${yCrit}" x2="${W - padR}" y2="${yCrit}" stroke="#f59e0b" stroke-width="1.6" stroke-dasharray="6,4"/>
+        <text x="${padL + 8}" y="${Number(yCrit) - 6}" fill="#fcd34d" font-size="11" font-weight="700">Protection Criterion: ${eCrit} mV vs ${m.ref}</text>
+        <polyline fill="none" stroke="${passMid ? '#38bdf8' : '#fb7185'}" stroke-width="3" points="${pts.join(' ')}"/>
+        <circle cx="${padL}" cy="${mapY(eDrainMv).toFixed(1)}" r="4.5" fill="#22c55e"/>
+        <circle cx="${W - padR}" cy="${mapY(eDrainMv).toFixed(1)}" r="4.5" fill="#22c55e"/>
+        <circle cx="${xMid}" cy="${yMid}" r="5" fill="${passMid ? '#38bdf8' : '#fb7185'}"/>
+        <text x="${Number(xMid)}" y="${Number(yMid) - 9}" text-anchor="middle" fill="#f8fafc" font-size="11.5" font-weight="700">Midpoint E(S/2) = ${Math.round(eMidMv)} mV</text>
+        <text x="${padL}" y="${H - 10}" fill="#94a3b8" font-size="11">Anode #1 (x = 0 m, ${Math.round(eDrainMv)} mV)</text>
+        <text x="${xMid}" y="${H - 10}" text-anchor="middle" fill="#cbd5e1" font-size="11">Midpoint (${(S/2).toFixed(1)} m)</text>
+        <text x="${W - padR}" y="${H - 10}" text-anchor="end" fill="#94a3b8" font-size="11">Anode #2 (x = ${S} m)</text>
+      `;
+
+      document.getElementById("attAudit").innerHTML =
+        `<strong>Transmission-Line Verification (DNV-RP-F103 / ISO 15589):</strong> Pipe longitudinal steel resistance R_L = <strong>${(RL * 1e6).toFixed(2)} µΩ/m</strong>, ` +
+        `attenuation constant α = <strong>${(alpha * 1000).toFixed(3)} km⁻¹</strong>, characteristic impedance Z_c = <strong>${Zc.toFixed(3)} Ω</strong>. ` +
+        `Governing quantity <strong>${nGov} pcs</strong> of <strong>${m.sku}</strong> (${totGross.toFixed(1)} kg total gross across ${crates} fumigation-free plywood crates; Faraday demand ${nFaraday} pcs, spacing demand ${passMid ? nSpacing : nMaxSafe} pcs).`;
+
+      document.getElementById("attBody").innerHTML = MODELS.map(x => `
+        <tr class="${x.sku === m.sku ? 'active-tr' : ''}">
+          <th scope="row"><a href="${x.url}" target="_blank" rel="noopener">${x.sku}</a></th>
+          <td><strong>${x.role}</strong><br><span style="color:#475569;font-size:0.79rem">${x.name}</span></td>
+          <td>${x.dims}</td>
+          <td><strong>${x.gross_kg.toFixed(2)} kg</strong></td>
+          <td>${x.kah.toFixed(2)} kAh</td>
+        </tr>
+      `).join("");
+
+      const msg = `Hello CathPro, please quote pipeline cathodic protection MTO (${lenKm} km, OD ${(odM*1000).toFixed(1)} mm, WT ${(wtM*1000).toFixed(1)} mm, spacing ${effSpacing.toFixed(1)} m, midpoint ${Math.round(eMidMv)} mV vs ${m.ref}): ${m.sku} (${m.name}) x ${nGov} pcs (Total shipment gross weight: ${totGross.toFixed(1)} kg in ${crates} fumigation-free plywood crates <=1,500 kg). Delivery: ${terms}.`;
+      document.getElementById("attCtaTxt").textContent = msg;
+      const wa = `https://wa.me/8615978781890?text=${encodeURIComponent(msg)}`;
+      document.getElementById("attWaBtn").href = wa;
+      document.getElementById("waTopBtn").href = wa;
+      document.getElementById("attSpecBtn").href = m.url;
+      document.getElementById("attMailBtn").href = `mailto:sales@cathprocp.com?subject=${encodeURIComponent('Pipeline CP Bracelet / Anode MTO RFQ - ' + m.sku)}&body=${encodeURIComponent(msg)}`;
+
+      lastAtt = { m, nGov, totGross, crates, effSpacing, eMidMv, terms };
+    }
+
+    document.querySelectorAll(".preset-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".preset-btn").forEach(b => b.setAttribute("aria-pressed", "false"));
+        btn.setAttribute("aria-pressed", "true");
+        const p = PRESETS[btn.dataset.preset];
+        if (!p) return;
+        document.getElementById("attSku").value = p.sku;
+        document.getElementById("attLenKm").value = p.lenKm;
+        document.getElementById("attOdMm").value = p.odMm;
+        document.getElementById("attWtMm").value = p.wtMm;
+        document.getElementById("attSpacing").value = p.spacing;
+        document.getElementById("attFc").value = p.fc;
+        document.getElementById("attJBare").value = p.jBare;
+        document.getElementById("attRho").value = p.rho;
+        document.getElementById("attLife").value = p.life;
+        recalcAtt();
+      });
+    });
+
+    document.getElementById("attForm").addEventListener("input", recalcAtt);
+    document.getElementById("attForm").addEventListener("change", recalcAtt);
+    document.getElementById("attCsvBtn").addEventListener("click", () => {
+      if (!lastAtt) return;
+      const csv = [
+        "SKU,Description,Quantity_pcs,Unit_Gross_kg,Total_Gross_kg,Crates,Effective_Spacing_m,Midpoint_mV,Delivery",
+        `${lastAtt.m.sku},"${lastAtt.m.name}",${lastAtt.nGov},${lastAtt.m.gross_kg},${lastAtt.totGross.toFixed(1)},${lastAtt.crates},${lastAtt.effSpacing.toFixed(1)},${Math.round(lastAtt.eMidMv)},"${lastAtt.terms}"`
+      ].join("\n");
+      const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `CathPro_Pipeline_Attenuation_MTO_${lastAtt.m.sku}.csv`;
+      a.click();
+    });
+
+    recalcAtt();
+  </script>
+</body>
+</html>
